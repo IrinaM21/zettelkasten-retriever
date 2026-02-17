@@ -1,0 +1,25 @@
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+
+# Virtual environments
+zettle-venv/
+venv/
+env/
+ENV/
+.venv
+
+# Retriever state files
+*.pkl
+
+# Notes directory (user's personal notes)
+notes/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
