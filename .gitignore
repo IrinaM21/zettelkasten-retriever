@@ -18,6 +18,9 @@ ENV/
 # Notes directory (user's personal notes)
 notes/
 
+# Model files (large, should be generated locally)
+models/
+
 # OS
 .DS_Store
 

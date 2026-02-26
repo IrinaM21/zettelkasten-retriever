@@ -14,6 +14,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 import bm25s
 from sentence_transformers import SentenceTransformer
 import networkx as nx
+import matplotlib.pyplot as plt
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ class HybridRetriever:
     def __init__(
         self,
         notes_path: Optional[str] = None,
-        model_name: str = "all-MiniLM-L6-v2",
+        model_path: str = "models/minilm-fp16",
         rrf_k: int = 60
     ):
         """
@@ -36,11 +37,22 @@ class HybridRetriever:
 
         Args:
             notes_path: Path to the directory containing notes
-            model_name: Sentence transformer model name for embeddings
+            model_path: Path to local embedding model (default: models/minilm-fp16)
             rrf_k: Constant for Reciprocal Rank Fusion (default 60)
         """
         self.notes_path = Path(notes_path) if notes_path else None
-        self.model = SentenceTransformer(model_name)
+
+        # Load model from local directory
+        model_path_obj = Path(model_path)
+        if not model_path_obj.exists():
+            logger.error(f"Model not found at {model_path}")
+            logger.error("Run 'python3 save.py' to set up the model first")
+            raise FileNotFoundError(f"Model not found at {model_path}. Run save.py to set up.")
+
+        logger.info(f"Loading model from {model_path}...")
+        self.model = SentenceTransformer(str(model_path))
+        logger.info("Model loaded")
+
         self.rrf_k = rrf_k
 
         # Core storage
@@ -365,6 +377,127 @@ class HybridRetriever:
         logger.info(f"Retriever state loaded from {filepath}")
         logger.info(f"Loaded {len(self.notes)} notes")
         logger.info(f"Link graph: {self.link_graph.number_of_nodes()} nodes, {self.link_graph.number_of_edges()} edges")
+
+    def delete_note(self, note_path: str) -> None:
+        """
+        Delete a note from the retriever and rebuild indices.
+
+        Args:
+            note_path: Path to the note to delete
+        """
+        if note_path not in self.notes:
+            raise ValueError(f"Note not found: {note_path}")
+
+        logger.info(f"Removing from notes storage...")
+        del self.notes[note_path]
+
+        logger.info(f"Removing from note paths...")
+        self.note_paths.remove(note_path)
+
+        logger.info(f"Removing from link graph...")
+        if self.link_graph.has_node(note_path):
+            self.link_graph.remove_node(note_path)
+
+        logger.info(f"Rebuilding indices...")
+        self._build_indices()
+
+        logger.info(f"Note deleted successfully: {Path(note_path).name}")
+
+    def rebuild_link_graph(self) -> None:
+        """
+        Rebuild all indices to match the notes directory on disk.
+        Syncs notes, note_paths, embeddings, BM25 index, and link graph.
+        """
+        if not self.notes_path:
+            logger.error("No notes path configured")
+            return
+
+        logger.info(f"Syncing with notes directory: {self.notes_path}")
+
+        # Clear all data structures
+        self.notes.clear()
+        self.note_paths.clear()
+        self.link_graph.clear()
+
+        # Scan directory for all .md files
+        for file_path in sorted(self.notes_path.rglob("*.md")):
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            path_str = str(file_path)
+            self.notes[path_str] = content
+            self.note_paths.append(path_str)
+
+            logger.info(f"Loaded: {file_path.name}")
+
+        logger.info(f"Loaded {len(self.notes)} notes from disk")
+
+        # Rebuild all indices
+        logger.info("Rebuilding indices...")
+        self._build_indices()
+
+        # Rebuild link graph
+        logger.info("Rebuilding link graph...")
+        for note_path, content in self.notes.items():
+            self._update_link_graph(note_path, content)
+
+        logger.info(f"Rebuild complete: {len(self.notes)} notes, {self.link_graph.number_of_nodes()} nodes, {self.link_graph.number_of_edges()} links")
+
+    def save_graph_visualization(self, filepath: str = "graph.png") -> None:
+        """
+        Save the link graph as a PNG image.
+
+        Args:
+            filepath: Path to save the graph image (default: graph.png)
+        """
+        if self.link_graph.number_of_nodes() == 0:
+            logger.warning("No notes in graph to visualize")
+            return
+
+        # Create figure
+        plt.figure(figsize=(12, 8))
+
+        # Use spring layout for better visualization
+        pos = nx.spring_layout(self.link_graph, k=0.5, iterations=50)
+
+        # Draw the graph
+        nx.draw_networkx_nodes(
+            self.link_graph,
+            pos,
+            node_color='lightblue',
+            node_size=500,
+            alpha=0.9
+        )
+
+        nx.draw_networkx_edges(
+            self.link_graph,
+            pos,
+            edge_color='gray',
+            arrows=True,
+            arrowsize=20,
+            alpha=0.5
+        )
+
+        # Add labels (use filename only, not full path)
+        labels = {path: Path(path).name for path in self.link_graph.nodes()}
+        nx.draw_networkx_labels(
+            self.link_graph,
+            pos,
+            labels,
+            font_size=8
+        )
+
+        plt.title(f"Note Link Graph ({self.link_graph.number_of_nodes()} notes, {self.link_graph.number_of_edges()} links)")
+        plt.axis('off')
+        plt.tight_layout()
+
+        # Save to file
+        output_path = Path(filepath)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(str(output_path), dpi=300, bbox_inches='tight')
+        plt.close()
+
+        logger.info(f"Graph visualization saved to {output_path}")
 
     def reload(self) -> None:
         """Reload notes from disk and rebuild indices."""

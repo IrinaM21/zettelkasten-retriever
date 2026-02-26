@@ -78,14 +78,21 @@ class ZettelkastenCLI:
 
     def show_menu(self):
         """Display the main menu."""
+        num_notes = len(self.retriever.notes)
+        num_links = self.retriever.link_graph.number_of_edges()
+
         logger.info("\n" + "=" * 80)
         logger.info("ZETTELKASTEN NOTE LINKER")
+        logger.info(f"Notes: {num_notes} | Links: {num_links}")
         logger.info("=" * 80)
         logger.info("1. Create new note")
         logger.info("2. Search notes")
         logger.info("3. View note")
-        logger.info("4. Save state")
-        logger.info("5. Exit")
+        logger.info("4. Delete note")
+        logger.info("5. Rebuild link graph")
+        logger.info("6. Save state")
+        logger.info("7. Save graph visualization")
+        logger.info("8. Exit")
         logger.info("=" * 80)
 
     def create_note(self):
@@ -222,10 +229,67 @@ class ZettelkastenCLI:
         else:
             logger.warning(f"Note not found: {filename}")
 
+    def delete_note(self):
+        """Delete a note by filename."""
+        if not self.retriever.notes:
+            logger.warning("No notes in retriever")
+            return
+
+        logger.info("\n" + "=" * 80)
+        logger.info("DELETE NOTE")
+        logger.info("=" * 80)
+
+        filename = input("Enter note filename to delete: ").strip()
+
+        if not filename:
+            logger.warning("No filename provided")
+            return
+
+        # Add .md extension if not present
+        if not filename.endswith('.md'):
+            filename += '.md'
+
+        # Construct note path
+        note_path_str = str(self.notes_dir / filename)
+
+        if note_path_str not in self.retriever.notes:
+            logger.warning(f"Note not found: {filename}")
+            return
+
+        # Confirm deletion
+        confirm = input(f"Are you sure you want to delete '{filename}'? (y/n): ").strip().lower()
+
+        if confirm != 'y':
+            logger.info("Deletion cancelled")
+            return
+
+        # Delete from retriever (memory)
+        self.retriever.delete_note(note_path_str)
+
+        # Delete file from disk
+        Path(note_path_str).unlink()
+        logger.info("File deleted from disk")
+
+    def rebuild_graph(self):
+        """Rebuild the link graph from all notes."""
+        self.retriever.rebuild_link_graph()
+
     def save_state(self):
         """Save the retriever state to disk."""
         self.retriever.save(self.state_file)
         logger.info("State saved successfully")
+
+    def save_graph(self):
+        """Save the link graph visualization."""
+        if self.retriever.link_graph.number_of_nodes() == 0:
+            logger.warning("No notes in graph yet")
+            return
+
+        filepath = input("Save graph as (default: graph.png): ").strip()
+        if not filepath:
+            filepath = "graph.png"
+
+        self.retriever.save_graph_visualization(filepath)
 
     def run(self):
         """Run the interactive CLI."""
@@ -245,8 +309,14 @@ class ZettelkastenCLI:
                 elif choice == '3':
                     self.view_note()
                 elif choice == '4':
-                    self.save_state()
+                    self.delete_note()
                 elif choice == '5':
+                    self.rebuild_graph()
+                elif choice == '6':
+                    self.save_state()
+                elif choice == '7':
+                    self.save_graph()
+                elif choice == '8':
                     logger.info("Saving state before exit...")
                     self.save_state()
                     logger.info("Goodbye!")
