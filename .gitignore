@@ -21,9 +21,6 @@ notes/
 # Model files (large, should be generated locally)
 models/
 
-# Generated visualizations
-*.png
-
 # OS
 .DS_Store
 
