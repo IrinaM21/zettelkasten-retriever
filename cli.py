@@ -1,7 +1,3 @@
-"""
-Interactive CLI for Zettelkasten note management.
-"""
-
 import logging
 from retriever import HybridRetriever
 from pathlib import Path

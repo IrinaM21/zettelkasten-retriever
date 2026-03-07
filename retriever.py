@@ -1,10 +1,4 @@
-"""
-Hybrid Retriever for Zettelkasten note linking using BM25 and semantic search.
-Uses Reciprocal Rank Fusion to merge results.
-Implemented from scratch with minimal dependencies.
-"""
-
-from typing import List, Tuple, Optional, Dict
+from typing import List, Tuple, Optional, Dict # for type hints (to catch bugs and improve readability)
 from pathlib import Path
 import pickle
 import logging
@@ -17,7 +11,6 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 logger = logging.getLogger(__name__)
-
 
 class HybridRetriever:
     """
