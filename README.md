@@ -4,11 +4,11 @@ Zettelkasten-inspired knowledge management via CLI. Search for and link notes fa
 
 ## Intro
 
-Zettelkasten is a knowledge management system that seeks to improve on traditional note taking. In Zettelkasten, each note represents one idea. The content is up to a few sentences. It can include a reference to linked ideas (e.g. [[Connected Note]]) or an external source ([Text](link)). The resulting system focuses on connecting ideas rather than collecting and organizing them [1], which has downstream benefits such as discovering unexpected connections [1].
+Zettelkasten is a knowledge management system that seeks to improve on traditional note taking. In Zettelkasten, each note represents one idea. The content is up to a few sentences. It can include a reference to linked ideas (e.g. [[Connected Note]]) or an external source. The user can focus on connecting ideas rather than collecting and organizing them [1]. This can enable faster workflow and help discover unexpected connections [1].
 
-The goal of this repository is to use this connection-focused approach to note-taking with retrieval techniques to (1) create an easy-to-use note-taking system that promotes cross-disciplinary discovery and (2) explore the capabilities of Claude Code.
+The goal of this repository is to use this connection-focused approach with retrieval techniques to (1) create an easy-to-use note-taking system that promotes cross-disciplinary discovery and (2) explore the capabilities of Claude Code.
 
-In a Zettelkasten system with very many notes, it can be difficult to create and maintain links, especially unobvious ones. On note creation, this tool shows the top 5 most relevant notes according to keyword, semantic, and hybrid search. The user may also use these search methods to find relevant notes by simply inputting a query.
+In a Zettelkasten system with very many notes, it can be difficult to create and maintain links, especially unobvious ones. On note creation, this tool shows the top 5 most relevant notes according to keyword, semantic, and hybrid search.
 
 ## Features
 
@@ -54,12 +54,11 @@ Select option 3, and enter filename to view a note.
 
 ### Delete a note
 
-Removing notes that are redundant, inaccurate, or otherwise not useful is important to the Zettelkasten system. When this option is selected, the indicated note is removed from memory and the dictionary of notes. The graph of note links and BM25 index are updated.
+Removing notes that are redundant, inaccurate, or otherwise not useful is important to the Zettelkasten system. When this option is selected, the indicated note is removed from memory and the dictionary of notes. Updates the note link graph and BM25 index accordingly.
 
 ![Delete notes](images/delete_note.png)
 
-Select option 4, enter filename, and confirm to delete a note. The selected note will be
-deleted from the indicated directory. BM25 index, embedding matrix, and link graph are updated accordingly.
+Select option 4, enter filename, and confirm to delete a note.
 
 ### Rebuild link graph (sync)
 
@@ -138,7 +137,7 @@ Drawbacks:
 - Functional, but redundant or inefficient code that may lead to maintenance issues if not corrected during development
 
 ## Future work
-- Menu option to add links
+- Menu option: add links
 - Remove links leading to deleted note
 - Use networkx functionality to explore knowledge graph structure (clusters, centrality, etc)
 - Add assistant to answer questions, suggest links, further reading, etc
