@@ -26,3 +26,6 @@ models/
 
 # Logs
 *.log
+
+# old files
+old/

@@ -181,7 +181,7 @@ class HybridRetriever:
     def retrieve(
         self,
         query: str,
-        top_k: int = 5,
+        top_k: int = 15,
         exclude_paths: Optional[List[str]] = None
     ) -> List[Tuple[str, float, str]]:
         """
