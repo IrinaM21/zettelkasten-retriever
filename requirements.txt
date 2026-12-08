@@ -4,3 +4,5 @@ bm25s>=0.1.0
 sentence-transformers>=2.2.0
 networkx>=3.0
 matplotlib>=3.5.0
+streamlit>=1.65.0
+pyvis>=0.3.2

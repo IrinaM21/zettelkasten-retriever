@@ -1,26 +1,28 @@
 # zettelkasten-retriever
 
-Zettelkasten-inspired knowledge management + faster note-linking w/ BM25, semantic, and hybrid search.
+Zettelkasten-inspired knowledge management + faster note-linking w/ keyword and semantic search.
 
 ## Features
 
 Enter notes directory on startup (default: `../notes`)
 
-**Add** with links, optional title (default: timestamp)
+**Add** with links, optional title (default: timestamp). Keyword search bar, plus a "Find similar" button that shows the 15 notes most similar to the draft. Select links from the results, each with link types and an optional reason ("why"). Pick existing tags or type new ones (saved as a `tags: a, b` line, lowercased).
 
-**Search** Enter a query. Retrieves <= 5 notes in descending order of relevance. Shows filename, score, and note content.
-Uses: 
-1. BM25 keyword search: capture specific terms, accounts for saturation as well as length (less important in this context, see below). Implementation: [`bm25s` library](https://github.com/xhluca/bm25s) for speed (memory trade-off).
-2. Semantic search (cosine similarity): used to train the default embedding model [2,3], vectors not normalized
-3. Hybrid search: combines scores from BM25 and semantic search using Reciprocal Rank Fusion
+**Search** Enter a query, and optionally filter by tags (results must have every selected tag). Results show each note's tags.
+1. Keyword search (always shown): notes containing every word of the query (SQLite `LIKE`), sorted by filename.
+2. Semantic search (on "Find similar"): the 5 notes most similar to the query by cosine similarity, used to train the default embedding model [2,3], vectors not normalized
 
-**View** Enter filename to view a note.
+**Edit** Enter a filename to edit matching notes (note body + tags + links), with the same search bar and "Find similar" button as Add.
 
-**Delete a note** Remove notes that are redundant, inaccurate, or otherwise not useful to maintain the zettelkasten. When this option is selected, the indicated note is removed from memory and the dictionary of notes. BM25 index, embedding matrix, and link graph are updated accordingly.
+**Inbox** Select an unconnected note to edit.
 
-**Save state** Dumps notes, note_paths, embeddings, bm25 index, and link graph into a pickle file for fast startup. Runs automatically when interface is exited (using the menu option or Ctrl+C, recommended to run manually in case process terminates).
+**Delete a note** Remove notes that are redundant, inaccurate, or otherwise not useful to maintain the zettelkasten. The note, its embedding, and its links are removed from the database.
 
-**Graph visualization** (pyvis + streamlit) Shows network of notes, to help plan future reading (i.e. to discover connections between idea clusters).
+**Rebuild** Syncs the database with the notes directory (for edits made outside the app). Only notes whose content changed are re-embedded.
+
+**Storage** Notes, embeddings, and links live in a SQLite database (`retriever_state.db`), written on every add, edit, and delete. See `docs/data.md`.
+
+**Graph visualization** (pyvis + streamlit) Shows network of notes, to help plan future reading (i.e. to discover connections between idea clusters). Select one community (Louvain) or full graph (colored by community).
 
 Click on a node to see the zettel body + links:
 ![Graph example](images/see_in_graph.png)
@@ -36,6 +38,7 @@ Key packages (see `requirements.txt` for pinned versions):
 - **sentence-transformers** — semantic embeddings
 - **scikit-learn** — cosine similarity
 - **networkx** + **matplotlib** — link graph and visualization
+- **streamlit** + **pyvis** — web UI and interactive graph
 
 ## Usage
 
@@ -56,7 +59,7 @@ pip install -r requirements.txt
 python3 model_setup.py
 
 # Run the application
-python3 main.py
+streamlit run app.py
 ```
 
 ## Background
@@ -87,13 +90,10 @@ Conclusions
 ### 2026-11
 - CLI --> `streamlit` ui (+ more intuitive)
 - static png graph vis --> `pyvis` graph (+ more interactive, readable - slow to load atm, esp w many notes + links)
+- edit notes + links, inbox for unconnected notes, Girvan-Newman communities in graph
 
 ## Future work
-- Menu option to add links (existing notes)
-- Color nodes by subject and/or search notes --> display neighborhood (more user-friendly than whole graph)
-- Track unlinked notes ("inbox")
-- Use networkx functionality to explore knowledge graph structure (clusters, centrality, etc)
-- Add to UI? ^
+- Use more networkx functionality to explore knowledge graph structure (communities + closeness centrality done)
 - Add assistant to answer questions, suggest links + further reading, help clean graph (- redundant/contradictory nodes, edges)
 
 ## Sources
