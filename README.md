@@ -2,6 +2,8 @@
 
 Zettelkasten-inspired knowledge management + faster note-linking w/ keyword and semantic search.
 
+![community](images/community-louvain.png)
+
 ## Features
 
 Enter notes directory on startup (default: `../notes`)
@@ -29,7 +31,13 @@ Click on a node to see the zettel body + links:
 
 ## Demo
 
-![webpage](images/ui.png)
+![add](images/add.png)
+
+![search](images/search.png)
+
+![webpage](images/full-graph.png)
+
+![tag](images/tag-graph.png)
 
 ## Dependencies
 
